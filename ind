@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f8f6">
+<title>FORMA — прототип оформления заказа</title>
+<style>
+:root{--bg:#f8f8f6;--paper:#fff;--ink:#20201e;--muted:#777771;--line:#e9e9e4;--soft:#f1f1ed;--accent:#242421;--green:#32765a;--red:#b64b42;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #b6c8bd;outline-offset:2px}
+.top{height:72px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1120px)/2));}
+.logo{font-size:23px;letter-spacing:.18em;font-weight:750}.logo span{font-weight:300}.topnote{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.wrap{max-width:1120px;margin:0 auto;padding:42px 24px 80px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:650}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.04em;margin:8px 0 10px;font-weight:620}.sub{color:var(--muted);margin:0 0 28px;max-width:620px}
+.progress{display:flex;gap:8px;align-items:center;margin:26px 0 32px}.pstep{display:flex;align-items:center;gap:8px;color:#a0a09a;font-size:12px;white-space:nowrap}.pstep .num{width:26px;height:26px;border:1px solid #d8d8d2;border-radius:50%;display:grid;place-items:center;font-size:11px}.pstep.active{color:var(--ink);font-weight:650}.pstep.active .num,.pstep.done .num{background:var(--ink);color:#fff;border-color:var(--ink)}.pline{height:1px;background:var(--line);flex:1;min-width:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:22px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px}.panel h2{font-size:19px;letter-spacing:-.025em;margin:0 0 20px;font-weight:620}.panel h3{font-size:14px;margin:0 0 12px;font-weight:650}
+.product{display:grid;grid-template-columns:104px 1fr auto;gap:17px;padding:17px 0;border-bottom:1px solid var(--line);align-items:center}.product:first-of-type{padding-top:0}.product:last-child{border-bottom:0}.photo{height:120px;border-radius:12px;overflow:hidden;position:relative;background:#e8e4de}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo.alt{background:#e7e2dc}.photo.alt img{object-position:center 25%}.pname{font-weight:620;margin-bottom:4px}.meta{font-size:12px;color:var(--muted)}.price{font-weight:650;white-space:nowrap}.old{color:#999;text-decoration:line-through;font-size:12px;margin-left:6px;font-weight:400}.actions{display:flex;align-items:center;gap:12px;margin-top:14px}.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;height:34px}.qty button{border:0;background:transparent;width:32px;height:32px;color:#555}.qty span{min-width:18px;text-align:center;font-size:13px}.linkbtn{border:0;background:none;color:var(--muted);font-size:12px;padding:5px 0;text-decoration:underline;text-underline-offset:3px}.linkbtn:hover{color:var(--ink)}
+.summary{position:sticky;top:20px}.sumrow{display:flex;justify-content:space-between;gap:15px;margin:12px 0;color:#666;font-size:13px}.sumrow strong{color:var(--ink);font-weight:550}.total{border-top:1px solid var(--line);padding-top:17px;margin-top:18px;display:flex;justify-content:space-between;align-items:baseline}.total strong{font-size:24px;letter-spacing:-.04em}.hint{font-size:11px;color:var(--muted);margin-top:12px}
+.btn{border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:white;padding:14px 20px;font-weight:620;font-size:13px;transition:.18s}.btn:hover{background:#44443f}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.secondary{background:white;color:var(--ink);border-color:var(--line)}.btn.secondary:hover{background:var(--soft)}.btn.full{width:100%;margin-top:22px}.btn.text{background:none;color:var(--muted);border:0;padding:10px 0}.btn.text:hover{color:var(--ink)}
+.notice{background:#f5f6f2;border:1px solid #e8ebe4;border-radius:12px;padding:13px 15px;color:#5d665d;font-size:12px;margin-top:16px}
+.empty{text-align:center;padding:50px 20px}.empty .symbol{font-size:34px;margin-bottom:10px}.empty p{color:var(--muted)}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.wide{grid-column:1/-1}.field label{font-size:12px;font-weight:620}.field input{width:100%;height:46px;border:1px solid #deded8;border-radius:10px;padding:0 13px;background:#fff;color:var(--ink)}.field input::placeholder{color:#aaa}.field small{color:var(--muted);font-size:11px}.section{padding:21px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.section:last-child{border:0;padding-bottom:0}
+.options{display:grid;gap:10px}.option{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.option.selected{border-color:var(--ink);background:#fbfbf9}.option input{accent-color:#252522}.option .otext{flex:1}.option b{display:block;font-size:13px}.option small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.option .cost{font-size:13px;font-weight:620}
+.promo{display:flex;gap:8px}.promo input{flex:1;min-width:0;height:44px;border:1px solid #deded8;border-radius:10px;padding:0 12px;text-transform:uppercase}.promo button{border:1px solid var(--line);border-radius:10px;background:white;padding:0 15px;font-size:12px;font-weight:620}.feedback{font-size:12px;margin-top:8px}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method{border:1px solid var(--line);border-radius:13px;padding:16px;text-align:left;background:#fff}.method.selected{border-color:#252522;background:#fbfbf9}.method .mi{font-size:20px;margin-bottom:10px}.method b{display:block;font-size:13px}.method small{color:var(--muted);font-size:11px}.orderline{display:flex;justify-content:space-between;font-size:13px;margin:9px 0;color:#666}.orderline strong{color:var(--ink);font-weight:600}
+.centerstate{max-width:540px;margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:42px;text-align:center}.stateicon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;background:#edf4ef;color:var(--green);font-size:27px}.stateicon.error{background:#fbefed;color:var(--red)}.centerstate h2{font-size:25px;letter-spacing:-.035em;margin:0 0 9px}.centerstate p{color:var(--muted);font-size:13px;margin:0 auto 22px;max-width:390px}.receipt{border:1px dashed #d9d9d2;border-radius:12px;padding:15px;text-align:left;margin:22px 0;font-size:12px}.receipt div{display:flex;justify-content:space-between;margin:6px 0}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#252522;color:white;border-radius:999px;padding:12px 18px;font-size:12px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px #0002;z-index:10}.toast button{background:none;border:0;color:#fff;text-decoration:underline;font-weight:650}.hidden{display:none!important}.back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;border:0;background:none;padding:0;margin:0 0 18px}.back:hover{color:var(--ink)}.footer{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:#999;font-size:11px;display:flex;justify-content:space-between;gap:15px}
+@media(max-width:760px){.top{height:62px;padding:0 18px}.topnote{font-size:10px}.wrap{padding:28px 16px 55px}.progress{gap:5px;margin:20px 0 24px}.pstep{font-size:0;gap:0}.pstep .num{font-size:11px}.pline{min-width:8px}.layout{grid-template-columns:1fr;gap:14px}.summary{position:static;order:2}.product{grid-template-columns:82px 1fr auto;gap:12px}.photo{height:104px}.panel{padding:19px}.fieldgrid{grid-template-columns:1fr}.field.wide{grid-column:auto}.centerstate{padding:30px 20px}.footer{flex-direction:column}.payment-methods{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.product{grid-template-columns:72px 1fr}.product>.price{grid-column:2}.photo{height:96px}.payment-methods{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">F<span>O</span>RMA</div><div class="topnote">Прототип оформления заказа</div></header>
+<main class="wrap">
+  <div class="eyebrow">Покупки без лишних шагов</div>
+  <h1 id="pageTitle">Ваша корзина</h1>
+  <p class="sub" id="pageSub">Проверьте товары и переходите к оформлению — итоговая стоимость будет видна заранее.</p>
+  <nav class="progress" aria-label="Этапы оформления">
+    <div class="pstep active" data-step="1"><span class="num">1</span><span>Корзина</span></div><div class="pline"></div>
+    <div class="pstep" data-step="2"><span class="num">2</span><span>Оформление</span></div><div class="pline"></div>
+    <div class="pstep" data-step="3"><span class="num">3</span><span>Оплата</span></div>
+  </nav>
+
+  <section id="cartView">
+    <div class="layout">
+      <div class="panel">
+        <h2>Товары <span id="itemCount" class="meta"></span></h2>
+        <div id="productList"></div>
+        <div id="emptyCart" class="empty hidden"><div class="symbol">♡</div><h2>Корзина пока пуста</h2><p>Добавьте товары, чтобы продолжить покупки.</p><button class="btn secondary" onclick="resetDemo()">Вернуть товары в корзину</button></div>
+      </div>
+      <aside class="panel summary">
+        <h2>Ваш заказ</h2>
+        <div class="sumrow"><span>Товары</span><strong id="cartSubtotal">7 980 ₽</strong></div>
+        <div class="sumrow"><span>Доставка</span><strong>Рассчитаем на следующем шаге</strong></div>
+        <div class="total"><span>Итого</span><strong id="cartTotal">7 980 ₽</strong></div>
+        <button class="btn full" id="goCheckout" onclick="goCheckout()">Оформить заказ</button>
+        <div class="hint">Без скрытых комиссий. Стоимость доставки будет показана до оплаты.</div>
+        <div class="notice">⌑ Данные заказа можно проверить и изменить до подтверждения оплаты.</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="checkoutView" class="hidden">
+    <button class="back" onclick="showView('cart')">← Вернуться в корзину</button>
+    <div class="layout">
+      <div class="panel">
+        <div class="section">
+          <h2>Контактные данные</h2>
+          <div class="fieldgrid">
+            <div class="field"><label for="name">Имя и фамилия *</label><input id="name" autocomplete="name" placeholder="Мария Иванова"></div>
+            <div class="field"><label for="phone">Телефон *</label><input id="phone" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
+          </div>
+          <small style="display:block;color:#888;margin-top:10px">Нужны, чтобы подтвердить заказ и сообщить о доставке.</small>
+        </div>
+        <div class="section">
+          <h2>Способ получения</h2>
+          <div class="options">
+            <label class="option selected" id="homeOption"><input type="radio" name="delivery" value="home" checked onchange="setDelivery('home')"><span class="otext"><b>Доставка по адресу</b><small>Ориентировочно 1–2 дня</small></span><span class="cost">390 ₽</span></label>
+            <label class="option" id="pickupOption"><input type="radio" name="delivery" value="pickup" onchange="setDelivery('pickup')"><span class="otext"><b>Самовывоз</b><small>Забрать из пункта выдачи</small></span><span class="cost">Бесплатно</span></label>
+          </div>
+          <div class="field wide" id="addressField" style="margin-top:14px"><label for="address">Адрес доставки *</label><input id="address" autocomplete="street-address" placeholder="Улица, дом, квартира"></div>
+          <div class="notice" id="deliveryHint">Ориентировочный срок: 1–2 дня. Точное время доставки уточняется после оформления.</div>
+        </div>
+        <div class="section">
+          <h2>Промокод</h2>
+          <div class="promo"><input id="promoInput" placeholder="Введите промокод" aria-label="Промокод"><button onclick="applyPromo()">Применить</button></div>
+          <div id="promoFeedback" class="feedback">Для демонстрации используйте промокод WELCOME10.</div>
+        </div>
+      </div>
+      <aside class="panel summary">
+        <h2>Состав заказа</h2>
+        <div id="checkoutMini"></div>
+        <div class="sumrow"><span>Товары</span><strong id="checkoutSubtotal"></strong></div>
+        <div class="sumrow"><span>Скидка</span><strong id="discount">− 0 ₽</strong></div>
+        <div class="sumrow"><span>Доставка</span><strong id="deliveryPrice">390 ₽</strong></div>
+        <div class="total"><span>К оплате</span><strong id="checkoutTotal"></strong></div>
+        <button class="btn full" onclick="toPayment()">Оплатить <span id="payButtonAmount"></span></button>
+        <div class="hint">Финальная сумма не изменится на следующем шаге без вашего согласия.</div>
+        <div class="notice">⌑ После оплаты отправим подтверждение заказа. Вы сможете скачать чек.</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="paymentView" class="hidden">
+    <button class="back" onclick="showView('checkout')">← Вернуться и изменить заказ</button>
+    <div class="layout">
+      <div class="panel">
+        <h2>Выберите способ оплаты</h2>
+        <p class="sub" style="font-size:13px;margin:-10px 0 18px">Выберите удобный вариант. Это демонстрационная оплата — реальные деньги не списываются.</p>
+        <div class="payment-methods">
+          <button class="method selected" data-method="card" onclick="selectMethod('card')"><div class="mi">▤</div><b>Банковская карта</b><small>Карта сохранена •••• 4242</small></button>
+          <button class="method" data-method="other" onclick="selectMethod('other')"><div class="mi">＋</div><b>Другая карта</b><small>Выбрать другой банк</small></button>
+          <button class="method" data-method="wallet" onclick="selectMethod('wallet')"><div class="mi">◈</div><b>Онлайн-кошелёк</b><small>Быстрая оплата</small></button>
+        </div>
+        <div class="notice" style="margin-top:20px">⌑ Безопасность платежа. В этом прототипе платежные реквизиты не запрашиваются и не сохраняются. В реальном сервисе обработка выполняется платёжным провайдером.</div>
+      </div>
+      <aside class="panel summary">
+        <h2>К оплате</h2>
+        <div id="paymentMini"></div>
+        <div class="sumrow"><span>Способ оплаты</span><strong id="selectedMethodName">Банковская карта</strong></div>
+        <div class="total"><span>Итого</span><strong id="paymentTotal"></strong></div>
+        <button class="btn full" onclick="completePayment(true)">Подтвердить оплату</button>
+        <button class="btn secondary full" style="margin-top:9px" onclick="completePayment(false)">Смоделировать ошибку оплаты</button>
+        <div class="hint">Кнопка ошибки нужна только для UX-тестирования альтернативного сценария.</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="resultView" class="hidden">
+    <div class="centerstate" id="successState">
+      <div class="stateicon">✓</div><div class="eyebrow">Заказ оформлен</div><h2>Оплата прошла успешно!</h2>
+      <p>Спасибо за покупку. Подтверждение заказа и электронный чек доступны ниже.</p>
+      <div class="receipt" id="receiptContent"></div>
+      <button class="btn full" onclick="downloadReceipt()">Скачать чек</button>
+      <button class="btn secondary full" onclick="resetDemo()">Вернуться к началу</button>
+    </div>
+    <div class="centerstate hidden" id="errorState">
+      <div class="stateicon error">!</div><div class="eyebrow">Не удалось завершить оплату</div><h2>Платёж не прошёл</h2>
+      <p>Банк мог отклонить операцию или возникла временная ошибка. Заказ пока не оплачен. Попробуйте ещё раз или выберите другой способ оплаты.</p>
+      <div class="receipt"><div><span>Статус</span><strong style="color:var(--red)">Не оплачено</strong></div><div><span>Сумма заказа</span><strong id="failedTotal"></strong></div></div>
+      <button class="btn full" onclick="showView('payment')">Попробовать снова</button>
+      <button class="btn secondary full" onclick="showView('payment')">Выбрать другой способ оплаты</button>
+      <button class="btn text" onclick="showView('checkout')">Вернуться к заказу</button>
+    </div>
+  </section>
+
+  <footer class="footer"><span>FORMA · Демонстрационный прототип</span><span>Все товары, цены и платежи условные</span></footer>
+</main>
+<div id="toast" class="toast hidden" role="status"><span id="toastText"></span><button onclick="undoRemove()">Отменить</button></div>
+<script>
+const initialProducts=[
+ {id:1,name:"Юбка миди из плотного хлопка",variant:"Молочный · размер M",price:4990,qty:1,img:"https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=500&q=85"},
+ {id:2,name:"Топ базовый с мягкой фактурой",variant:"Белый · размер M",price:2990,qty:1,img:"https://images.unsplash.com/photo-1564257577-0a6a7c3d5d9b?auto=format&fit=crop&w=500&q=85"}
+];
+let products=initialProducts.map(p=>({...p})), removed=null, delivery="home", promoApplied=false, discountRate=.10, method="card", currentStep=1, orderNumber="FM-"+Math.floor(100000+Math.random()*899999);
+const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" ₽";
+const subtotal=()=>products.reduce((s,p)=>s+p.price*p.qty,0);
+const discount=()=>promoApplied?Math.round(subtotal()*discountRate):0;
+const shipping=()=>delivery==="home"?390:0;
+const total=()=>Math.max(0,subtotal()-discount()+shipping());
+function renderProducts(){
+ const list=document.getElementById("productList");list.innerHTML="";
+ products.forEach(p=>{
+  const el=document.createElement("div");el.className="product";
+  el.innerHTML=`<div class="photo"><img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'"></div>
+  <div><div class="pname">${p.name}</div><div class="meta">${p.variant}</div><div class="actions"><div class="qty"><button aria-label="Уменьшить количество" onclick="changeQty(${p.id},-1)">−</button><span>${p.qty}</span><button aria-label="Увеличить количество" onclick="changeQty(${p.id},1)">+</button></div><button class="linkbtn" onclick="removeProduct(${p.id})">Удалить</button></div></div><div class="price">${money(p.price*p.qty)}</div>`;
+  list.appendChild(el);
+ });
+ document.getElementById("itemCount").textContent=products.length?`· ${products.reduce((s,p)=>s+p.qty,0)} шт.`:"";
+ document.getElementById("emptyCart").classList.toggle("hidden",products.length>0);
+ document.getElementById("productList").classList.toggle("hidden",products.length===0);
+ document.getElementById("goCheckout").disabled=!products.length;
+ document.getElementById("cartSubtotal").textContent=money(subtotal());document.getElementById("cartTotal").textContent=money(subtotal());
+}
+function changeQty(id,delta){const p=products.find(x=>x.id===id);if(!p)return;p.qty=Math.max(1,p.qty+delta);renderAll()}
+function removeProduct(id){removed=products.find(p=>p.id===id);products=products.filter(p=>p.id!==id);renderAll();const t=document.getElementById("toast");document.getElementById("toastText").textContent="Товар удалён из корзины";t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),6000)}
+function undoRemove(){if(removed){products.push(removed);removed=null;renderAll()}document.getElementById("toast").classList.add("hidden")}
+function resetDemo(){products=initialProducts.map(p=>({...p}));removed=null;delivery="home";promoApplied=false;method="card";document.getElementById("promoInput").value="";document.getElementById("name").value="";document.getElementById("phone").value="";document.getElementById("address").value="";document.getElementById("promoFeedback").textContent="Для демонстрации используйте промокод WELCOME10.";document.getElementById("promoFeedback").className="feedback";orderNumber="FM-"+Math.floor(100000+Math.random()*899999);renderAll();showView("cart")}
+function setDelivery(v){delivery=v;document.getElementById("homeOption").classList.toggle("selected",v==="home");document.getElementById("pickupOption").classList.toggle("selected",v==="pickup");document.getElementById("addressField").classList.toggle("hidden",v!=="home");document.getElementById("deliveryHint").textContent=v==="home"?"Ориентировочный срок: 1–2 дня. Точное время доставки уточняется после оформления.":"Самовывоз бесплатный. Адрес пункта выдачи будет указан в подтверждении заказа.";renderAll()}
+function applyPromo(){const val=document.getElementById("promoInput").value.trim().toUpperCase(),f=document.getElementById("promoFeedback");if(val==="WELCOME10"){promoApplied=true;f.textContent="Промокод применён — скидка 10% учтена в итоговой сумме.";f.className="feedback good"}else{promoApplied=false;f.textContent=val?"Такого промокода нет. Проверьте написание и попробуйте ещё раз.":"Введите промокод.";f.className="feedback bad"}renderAll()}
+function renderAll(){
+ renderProducts();
+ const mini=products.map(p=>`<div class="orderline"><span>${p.name} × ${p.qty}</span><strong>${money(p.price*p.qty)}</strong></div>`).join("");
+ document.getElementById("checkoutMini").innerHTML=mini||'<div class="meta">Нет товаров</div>';
+ document.getElementById("checkoutSubtotal").textContent=money(subtotal());document.getElementById("discount").textContent="− "+money(discount());document.getElementById("deliveryPrice").textContent=delivery==="home"?money(shipping()):"Бесплатно";
+ document.getElementById("checkoutTotal").textContent=money(total());document.getElementById("payButtonAmount").textContent=money(total());
+ document.getElementById("paymentMini").innerHTML=mini;document.getElementById("paymentTotal").textContent=money(total());document.getElementById("failedTotal").textContent=money(total());
+}
+function setProgress(step){document.querySelectorAll(".pstep").forEach(el=>{const n=+el.dataset.step;el.classList.toggle("active",n===step);el.classList.toggle("done",n<step)});currentStep=step}
+function showView(view){
+ ["cartView","checkoutView","paymentView","resultView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ const map={cart:"cartView",checkout:"checkoutView",payment:"paymentView",result:"resultView"};document.getElementById(map[view]).classList.remove("hidden");
+ const titles={cart:["Ваша корзина","Проверьте товары и переходите к оформлению — итоговая стоимость будет видна заранее."],checkout:["Оформление заказа","Укажите только необходимые данные и выберите удобный способ получения."],payment:["Безопасная оплата","Проверьте итоговую сумму и выберите удобный способ оплаты."],result:["Результат заказа","Статус оплаты и дальнейшие действия."]};
+ document.getElementById("pageTitle").textContent=titles[view][0];document.getElementById("pageSub").textContent=titles[view][1];
+ setProgress(view==="cart"?1:view==="checkout"?2:view==="payment"?3:3);window.scrollTo({top:0,behavior:"smooth"});
+}
+function goCheckout(){if(!products.length)return;showView("checkout")}
+function toPayment(){
+ const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();
+ if(!name||!phone||(delivery==="home"&&!address)){alert("Заполните обязательные поля: имя, телефон"+(delivery==="home"?" и адрес доставки.":"."));return}
+ if(phone.replace(/\D/g,"").length<10){alert("Проверьте номер телефона.");return}
+ renderAll();showView("payment")
+}
+function selectMethod(m){method=m;document.querySelectorAll(".method").forEach(b=>b.classList.toggle("selected",b.dataset.method===m));document.getElementById("selectedMethodName").textContent=({card:"Банковская карта",other:"Другая карта",wallet:"Онлайн-кошелёк"})[m]}
+function completePayment(success){
+ showView("result");document.getElementById("successState").classList.toggle("hidden",!success);document.getElementById("errorState").classList.toggle("hidden",success);
+ if(success){const customer=document.getElementById("name").value.trim();const methodName=({card:"Банковская карта",other:"Другая карта",wallet:"Онлайн-кошелёк"})[method];document.getElementById("receiptContent").innerHTML=`<div><span>Номер заказа</span><strong>${orderNumber}</strong></div><div><span>Покупатель</span><strong>${customer}</strong></div><div><span>Способ оплаты</span><strong>${methodName}</strong></div><div><span>Сумма</span><strong>${money(total())}</strong></div><div><span>Получение</span><strong>${delivery==="home"?"Доставка · 1–2 дня":"Самовывоз"}</strong></div><div><span>Статус</span><strong style="color:var(--green)">Оплачено (демо)</strong></div>`}
+}
+function downloadReceipt(){const text=`FORMA — ДЕМО-ЧЕК\nЗаказ: ${orderNumber}\nСумма: ${money(total())}\nСтатус: Оплачено (демонстрация)\nЭто не фискальный чек и не подтверждение реального платежа.`;const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="forma-demo-receipt.txt";a.click();URL.revokeObjectURL(url)}
+renderAll();
+</script>
+</body></html>
